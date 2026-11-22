@@ -40,6 +40,22 @@ describe("Scala upstream grammar regressions", () => {
     expect(typedLambda.childForFieldName("parameters").text).toBe("(value: T)");
   });
 
+  it("separates an infix star operator from a repeated match pattern", async () => {
+    const root = await parse("items match {\n  case Pair(left * right, tail*) => left\n}\n");
+    const [pattern] = root.descendantsOfType("infix_pattern");
+    expect(pattern.childForFieldName("operator").text).toBe("*");
+    expect(root.descendantsOfType("repeat_pattern").map((node) => node.text)).toEqual(["tail*"]);
+  });
+
+  it("attaches an end marker to a class with an empty colon body", async () => {
+    const root = await parse("class Empty:\nend Empty\n");
+    const [definition] = root.descendantsOfType("class_definition");
+    expect(definition.childForFieldName("body").namedChildren).toEqual([]);
+    expect(definition.descendantsOfType("end_marker").map((node) => node.text)).toEqual([
+      "end Empty",
+    ]);
+  });
+
   it("retains stars on expanded infix arguments in both Scala dialects", async () => {
     const root = await parse("foo(a ++ b*)\nbar(a ++ b: _*)\nfoo(xs: _ *)\n");
     expect(root.descendantsOfType("vararg").map((node) => node.text)).toEqual([

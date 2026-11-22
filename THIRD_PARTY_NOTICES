@@ -21,6 +21,9 @@ Resolved commit: 58473f4bc411af940b47777d420e593f93b51df5
 Parser source: github:tree-sitter/tree-sitter-scala#0d4f5551b6768fa46de1714e69b42f69f8a19cde
 Resolved commit: 0d4f5551b6768fa46de1714e69b42f69f8a19cde
 
+Parser source: github:tree-sitter/tree-sitter-scala#9a5b7c38834e2d124815eb35d99ab1a5c81db63c
+Resolved commit: 9a5b7c38834e2d124815eb35d99ab1a5c81db63c
+
 Original file: LICENSE
 
 The MIT License (MIT)
