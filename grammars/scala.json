@@ -18,6 +18,7 @@
     "highlightsQuery": "scala-highlights.scm",
     "indentsQuery": "scala-indents.scm",
     "localsQuery": "scala-locals.scm",
+    "tagsQuerySupportsLocalPath": true,
     "tagsQuery": "scala-tags.scm",
     "injectionsQuery": "scala-injections.scm"
   }
