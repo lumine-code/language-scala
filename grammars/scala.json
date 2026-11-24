@@ -12,7 +12,7 @@
     // Pin a tag or a full SHA, never a branch. Verify the ref is on the main
     // line before trusting it — `gh api repos/OWNER/REPO/compare/<ref>...HEAD`
     // reporting `diverged` or a nonzero `behind` means it is not.
-    "parserSource": "github:tree-sitter/tree-sitter-scala#9a5b7c38834e2d124815eb35d99ab1a5c81db63c",
+    "parserSource": "github:tree-sitter/tree-sitter-scala#01876d12ef735925064bd7d4b6274dded921ba84",
     "wasmBuildTool": "tree-sitter-cli#v0.27.2",
     "grammar": "scala.wasm",
     "highlightsQuery": "scala-highlights.scm",

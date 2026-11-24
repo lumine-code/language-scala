@@ -56,6 +56,25 @@ describe("Scala upstream grammar regressions", () => {
     ]);
   });
 
+  it("continues a call with a more deeply indented argument clause", async () => {
+    const root = await parse("def use =\n  val result = combine(1)\n    (2)\n  result\n");
+    const [definition] = root.descendantsOfType("val_definition");
+    const call = definition.childForFieldName("value");
+    expect(call.childForFieldName("function").text).toBe("combine(1)");
+    expect(call.childForFieldName("arguments").text).toBe("(2)");
+  });
+
+  it("attaches end markers after semicolon-only lines to their definitions", async () => {
+    const root = await parse(
+      "class Group:\n  def total = {\n    1\n  }\n  ;\n  end total\n;\nend Group\n",
+    );
+    const markers = root.descendantsOfType("end_marker");
+    expect(markers.map((node) => [node.text, node.parent.type])).toEqual([
+      ["end total", "function_definition"],
+      ["end Group", "class_definition"],
+    ]);
+  });
+
   it("retains stars on expanded infix arguments in both Scala dialects", async () => {
     const root = await parse("foo(a ++ b*)\nbar(a ++ b: _*)\nfoo(xs: _ *)\n");
     expect(root.descendantsOfType("vararg").map((node) => node.text)).toEqual([
