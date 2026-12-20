@@ -93,6 +93,16 @@ describe("Scala upstream grammar regressions", () => {
     );
   });
 
+  it("parses a single-line lambda as a colon argument", async () => {
+    const root = await parse("def doubled = values.map: value => value * 2\n");
+    const [definition] = root.descendantsOfType("function_definition");
+    const body = definition.childForFieldName("body");
+    expect(body.type).toBe("call_expression");
+    const [argument] = body.descendantsOfType("colon_argument");
+    expect(argument.childForFieldName("lambda_start").text).toBe("value");
+    expect(argument.descendantsOfType("infix_expression")[0].text).toBe("value * 2");
+  });
+
   it("continues word operators and symbolic operators across line breaks", async () => {
     const root = await parse(
       "object O:\n  def a =\n    xs getOrElse\n      fallback\n" +
