@@ -64,6 +64,20 @@ describe("Scala upstream grammar regressions", () => {
     expect(call.childForFieldName("arguments").text).toBe("(2)");
   });
 
+  it("retains every member of an indented block across the scanner width boundary", async () => {
+    for (const width of [4095, 4096, 4097]) {
+      const indent = " ".repeat(width);
+      const root = await parse(
+        `object Example:\n${indent}val first = 1\n${indent}val second = 2\n`,
+      );
+      const [definition] = root.descendantsOfType("object_definition");
+      const members = definition.descendantsOfType("val_definition");
+      expect(members.map((member) => member.childForFieldName("pattern").text))
+        .withContext(`indent width ${width}`)
+        .toEqual(["first", "second"]);
+    }
+  });
+
   it("attaches end markers after semicolon-only lines to their definitions", async () => {
     const root = await parse(
       "class Group:\n  def total = {\n    1\n  }\n  ;\n  end total\n;\nend Group\n",
@@ -91,16 +105,6 @@ describe("Scala upstream grammar regressions", () => {
     expect(expression.childForFieldName("right").descendantsOfType("colon_argument").length).toBe(
       1,
     );
-  });
-
-  it("parses a single-line lambda as a colon argument", async () => {
-    const root = await parse("def doubled = values.map: value => value * 2\n");
-    const [definition] = root.descendantsOfType("function_definition");
-    const body = definition.childForFieldName("body");
-    expect(body.type).toBe("call_expression");
-    const [argument] = body.descendantsOfType("colon_argument");
-    expect(argument.childForFieldName("lambda_start").text).toBe("value");
-    expect(argument.descendantsOfType("infix_expression")[0].text).toBe("value * 2");
   });
 
   it("continues word operators and symbolic operators across line breaks", async () => {

@@ -15,15 +15,6 @@
   (#is-not? indent.matchesCurrentRow startPosition)
   (#set! indent.force true))
 
-; Recovery can also put the opening delimiter inside a wider ERROR.
-((ERROR (ERROR) @_opener) @preserve
-  (#eq? @_opener "\"\"\"")
-  (#match? @preserve "^[^\\r\\n]*\\\"\\\"\\\"")
-  (#not-match? @preserve "\\\"\\\"\\\"[\\s\\S]*\\\"\\\"\\\"")
-  (#is? indent.reindent true)
-  (#is-not? indent.matchesCurrentRow startPosition)
-  (#set! indent.force true))
-
 ; Only explicit delimiters change indentation; incomplete expressions do not.
 ["{" "[" "("] @indent
 ["}" "]" ")"] @dedent
