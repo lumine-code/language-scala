@@ -1,15 +1,11 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 describe("Scala upstream grammar regressions", () => {
   let editor;
 
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-scala");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("source.scala"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-scala", "source.scala");
   });
-
-  afterEach(() => editor?.destroy());
 
   async function parse(text) {
     editor.setText(text);
