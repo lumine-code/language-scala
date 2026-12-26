@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("language-scala editor line comments", () => {
   let editor;
   beforeEach(async () => {
@@ -14,15 +16,15 @@ describe("language-scala editor line comments", () => {
     editor.setCursorBufferPosition([0, 0]);
     await editor.whenGrammarSettled();
     editor.toggleLineCommentsInSelection();
-    expect(editor.getText()).toBe("// value\n");
+    assert.equal(editor.getText(), "// value\n");
     editor.toggleLineCommentsInSelection();
-    expect(editor.getText()).toBe("value\n");
+    assert.equal(editor.getText(), "value\n");
   });
   it("removes an existing language line comment without leaving an operator", async () => {
     editor.setText("// value\n");
     editor.setCursorBufferPosition([0, 0]);
     await editor.whenGrammarSettled();
     editor.toggleLineCommentsInSelection();
-    expect(editor.getText()).toBe("value\n");
+    assert.equal(editor.getText(), "value\n");
   });
 });

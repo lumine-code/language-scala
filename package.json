@@ -6,6 +6,7 @@
     "grammars",
     "settings",
     "spec",
+    "test/integration",
     "THIRD_PARTY_NOTICES"
   ],
   "description": "Scala language support.",
@@ -28,7 +29,7 @@
     "bracket-matcher"
   ],
   "scripts": {
-    "test": "lumine --test spec",
+    "test": "lumine --test test/integration",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

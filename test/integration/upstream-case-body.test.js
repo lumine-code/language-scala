@@ -1,4 +1,6 @@
-const CASES = require("./fixtures/upstream-case-bodies.json");
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
+const CASES = require("../../spec/fixtures/upstream-case-bodies.json");
 
 describe("Scala upstream case-body regions", () => {
   let editor;
@@ -18,20 +20,21 @@ describe("Scala upstream case-body regions", () => {
   for (const test of CASES) {
     it(test.name + " through incremental edits and undo", async () => {
       editor.setText(test.text);
-      expect(await editor.whenGrammarSettled()).toBe(true);
-      expect(rootNode().hasError).toBe(false);
-      expect(shape(rootNode())).toBe(test.tree);
+      assert.equal(await editor.whenGrammarSettled(), true);
+      assert.equal(rootNode().hasError, false);
+      assert.equal(shape(rootNode()), test.tree);
       editor.getBuffer().clearUndoStack();
       editor.getBuffer().append("val upstreamTail = 99\n");
-      expect(await editor.whenGrammarSettled()).toBe(true);
-      expect(rootNode().hasError).toBe(false);
-      expect(rootNode().descendantsOfType("val_definition").at(-1)?.text).toBe(
+      assert.equal(await editor.whenGrammarSettled(), true);
+      assert.equal(rootNode().hasError, false);
+      assert.equal(
+        rootNode().descendantsOfType("val_definition").at(-1)?.text,
         "val upstreamTail = 99",
       );
       editor.undo();
-      expect(await editor.whenGrammarSettled()).toBe(true);
-      expect(editor.getText()).toBe(test.text);
-      expect(shape(rootNode())).toBe(test.tree);
+      assert.equal(await editor.whenGrammarSettled(), true);
+      assert.equal(editor.getText(), test.text);
+      assert.equal(shape(rootNode()), test.tree);
     });
   }
 });

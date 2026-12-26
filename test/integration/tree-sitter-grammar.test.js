@@ -1,3 +1,4 @@
+const { describe, beforeEach, it } = require("node:test");
 const path = require("path");
 
 // Asserts the scopes the grammar actually produces, using the fixture beside
@@ -13,6 +14,6 @@ describe("Scala Tree-sitter grammar", () => {
   });
 
   it("tokenizes the fixture", async () => {
-    await runGrammarTests(path.join(__dirname, "fixtures", "sample.scala"), /\/\//);
+    await runGrammarTests(path.join(__dirname, "../../spec/fixtures", "sample.scala"), /\/\//);
   });
 });

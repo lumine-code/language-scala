@@ -1,13 +1,14 @@
+const { describe, before, after, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("scala editing settings", () => {
   let editor, pairingWasActive;
-  beforeAll(() => {
+  before(() => {
     pairingWasActive = lumine.packages.isPackageActive("bracket-matcher");
   });
-  afterAll(async () => {
+  after(async () => {
     if (!pairingWasActive) await lumine.packages.deactivatePackage("bracket-matcher");
   });
   beforeEach(async () => {
-    jasmine.useRealClock();
     editor = null;
     await lumine.packages.activatePackage("language-scala");
     await lumine.packages.activatePackage("bracket-matcher");
@@ -17,17 +18,17 @@ describe("scala editing settings", () => {
     editor ??= await lumine.workspace.open();
     editor.setGrammar(lumine.grammars.grammarForScopeName(scope));
     editor.setText(text);
-    expect(await editor.whenGrammarSettled()).toBe(true);
+    assert.equal(await editor.whenGrammarSettled(), true);
     editor.update({ autoIndent: false });
   }
   for (const [scope, line, block] of [["source.scala", "//", ["/*", "*/"]]]) {
     it("exposes line and block comment metadata in " + scope, async () => {
       await start(scope);
-      expect(await editor.getCommentDelimitersForBufferPosition([0, 0])).toEqual({ line, block });
+      assert.deepEqual(await editor.getCommentDelimitersForBufferPosition([0, 0]), { line, block });
       await editor.toggleLineCommentsForBufferRows(0, 0);
-      expect(editor.getText()).toBe(line + " value");
+      assert.equal(editor.getText(), line + " value");
       await editor.toggleLineCommentsForBufferRows(0, 0);
-      expect(editor.getText()).toBe("value");
+      assert.equal(editor.getText(), "value");
     });
     it("round trips block comments using the advertised delimiters in " + scope, async () => {
       await start(scope);
@@ -36,9 +37,9 @@ describe("scala editing settings", () => {
         commentStrings: { commentStartString: block[0], commentEndString: block[1] },
       };
       await editor.toggleLineCommentsForBufferRows(0, 0, options);
-      expect(editor.getText()).toBe(block[0] + " value " + block[1]);
+      assert.equal(editor.getText(), block[0] + " value " + block[1]);
       await editor.toggleLineCommentsForBufferRows(0, 0, options);
-      expect(editor.getText()).toBe("value");
+      assert.equal(editor.getText(), "value");
     });
   }
   async function typeExpression(expression) {
@@ -48,28 +49,28 @@ describe("scala editing settings", () => {
       await editor.insertText(character, { autoIndent: false, autoDecreaseIndent: false });
       await editor.whenGrammarSettled();
     }
-    expect(editor.getText())
-      .withContext(expression)
-      .toBe("val value = " + expression);
+    assert.equal(editor.getText(), "val value = " + expression, expression);
     const tree = editor.getBuffer().getLanguageMode().tree.rootNode;
-    expect(tree.hasError).withContext(expression).toBe(false);
+    assert.equal(tree.hasError, false, expression);
     return tree;
   }
   it("types symbols and quoted types or expressions without a trailing apostrophe", async () => {
     for (const expression of ["'symbol", "'[T]", "'{ value }"]) {
       const tree = await typeExpression(expression);
-      expect(tree.descendantsOfType("quote_expression").length).toBe(1);
+      assert.equal(tree.descendantsOfType("quote_expression").length, 1);
     }
-    expect(
-      lumine.config.get("bracket-matcher.autocompleteCharacters", {
-        scope: editor.getRootScopeDescriptor(),
-      }),
-    ).toContain("''");
+    assert.ok(
+      lumine.config
+        .get("bracket-matcher.autocompleteCharacters", {
+          scope: editor.getRootScopeDescriptor(),
+        })
+        .includes("''"),
+    );
   });
   it("types complete character literals while apostrophe automatic actions are disabled", async () => {
     for (const expression of ["'a'", "'\\n'"]) {
       const tree = await typeExpression(expression);
-      expect(tree.descendantsOfType("character_literal").length).toBe(1);
+      assert.equal(tree.descendantsOfType("character_literal").length, 1);
     }
   });
 });
